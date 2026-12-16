@@ -11,9 +11,11 @@ import {
     View,
 } from "react-native";
 import { addQuestion, getQuestionById, updateQuestion } from "../db/database";
+import { useTheme } from "../theme";
 
 export default function Edit() {
   const router = useRouter();
+  const { colors } = useTheme();
   const { id } = useLocalSearchParams<{ id?: string }>(); // present only when editing
   const isEdit = !!id;
 
@@ -77,56 +79,86 @@ export default function Edit() {
     router.back();
   };
 
+  // Shared style for all text inputs
+  const inputStyle = [
+    styles.input,
+    {
+      borderColor: colors.border,
+      color: colors.text,
+      backgroundColor: colors.card,
+    },
+  ];
+
   return (
-    <ScrollView contentContainerStyle={styles.container}>
+    <ScrollView
+      contentContainerStyle={styles.container}
+      style={{ backgroundColor: colors.background }}
+    >
       <Stack.Screen
         options={{ title: isEdit ? "Edit Question" : "Add Question" }}
       />
 
-      <Text style={styles.label}>Category (optional)</Text>
+      <Text style={[styles.label, { color: colors.text }]}>
+        Category (optional)
+      </Text>
       <TextInput
-        style={styles.input}
+        style={inputStyle}
         value={category}
         onChangeText={setCategory}
         placeholder="e.g. Science"
+        placeholderTextColor={colors.subtext}
       />
 
-      <Text style={styles.label}>Question</Text>
+      <Text style={[styles.label, { color: colors.text }]}>Question</Text>
       <TextInput
-        style={styles.input}
+        style={inputStyle}
         value={text}
         onChangeText={setText}
         placeholder="Enter your question"
+        placeholderTextColor={colors.subtext}
         multiline
       />
 
       {options.map((opt, i) => (
         <View key={i}>
-          <Text style={styles.label}>Option {i + 1}</Text>
+          <Text style={[styles.label, { color: colors.text }]}>
+            Option {i + 1}
+          </Text>
           <TextInput
-            style={styles.input}
+            style={inputStyle}
             value={opt}
             onChangeText={(v) => changeOption(i, v)}
           />
         </View>
       ))}
 
-      <Text style={styles.label}>Which option is correct?</Text>
+      <Text style={[styles.label, { color: colors.text }]}>
+        Which option is correct?
+      </Text>
       <View style={styles.row}>
         {[0, 1, 2, 3].map((i) => (
           <Pressable
             key={i}
-            style={[styles.pick, correct === i && styles.picked]}
+            style={[
+              styles.pick,
+              { borderColor: colors.border },
+              correct === i && {
+                backgroundColor: colors.primary,
+                borderColor: colors.primary,
+              },
+            ]}
             onPress={() => setCorrect(i)}
           >
-            <Text style={correct === i ? styles.pickedText : undefined}>
+            <Text style={{ color: correct === i ? "#ffffff" : colors.text }}>
               {i + 1}
             </Text>
           </Pressable>
         ))}
       </View>
 
-      {error ? <Text style={styles.error}>{error}</Text> : null}
+      {error ? (
+        <Text style={[styles.error, { color: colors.danger }]}>{error}</Text>
+      ) : null}
 
       <Button
         title={isEdit ? "Update Question" : "Save Question"}
@@ -139,16 +171,13 @@ export default function Edit() {
 const styles = StyleSheet.create({
   container: { padding: 20, gap: 8 },
   label: { fontWeight: "600", marginTop: 6 },
-  input: { borderWidth: 1, borderColor: "#ccc", borderRadius: 8, padding: 10 },
+  input: { borderWidth: 1, borderRadius: 8, padding: 10 },
   row: { flexDirection: "row", gap: 10, marginVertical: 8 },
   pick: {
     borderWidth: 1,
-    borderColor: "#999",
     borderRadius: 8,
     paddingVertical: 10,
     paddingHorizontal: 18,
   },
-  picked: { backgroundColor: "#2563eb", borderColor: "#2563eb" },
-  pickedText: { color: "white" },
-  error: { color: "red", marginVertical: 8 },
+  error: { marginVertical: 8 },
 });

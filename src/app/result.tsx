@@ -2,9 +2,11 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
 import { Button, FlatList, StyleSheet, Text, View } from "react-native";
 import { getScores, Score } from "../db/database";
+import { useTheme } from "../theme";
 
 export default function Result() {
   const router = useRouter();
+  const { colors } = useTheme();
   // score and total are passed from the Play screen (missing when opened from Home)
   const { score, total } = useLocalSearchParams<{
     score?: string;
@@ -20,27 +22,33 @@ export default function Result() {
   );
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
       {score !== undefined && (
-        <View style={styles.box}>
-          <Text style={styles.label}>Your score</Text>
-          <Text style={styles.big}>
+        <View style={[styles.box, { backgroundColor: colors.highlight }]}>
+          <Text style={{ color: colors.subtext }}>Your score</Text>
+          <Text style={[styles.big, { color: colors.text }]}>
             {score} / {total}
           </Text>
         </View>
       )}
 
-      <Text style={styles.heading}>Score history</Text>
+      <Text style={[styles.heading, { color: colors.text }]}>
+        Score history
+      </Text>
       <FlatList
         data={history}
         keyExtractor={(item) => String(item.id)}
         ListEmptyComponent={
-          <Text style={styles.empty}>No quizzes played yet.</Text>
+          <Text style={[styles.empty, { color: colors.subtext }]}>
+            No quizzes played yet.
+          </Text>
         }
         renderItem={({ item }) => (
-          <View style={styles.row}>
-            <Text>{new Date(item.date).toLocaleString()}</Text>
-            <Text style={styles.rowScore}>
+          <View style={[styles.row, { borderBottomColor: colors.border }]}>
+            <Text style={{ color: colors.text }}>
+              {new Date(item.date).toLocaleString()}
+            </Text>
+            <Text style={[styles.rowScore, { color: colors.text }]}>
               {item.score} / {item.total}
             </Text>
           </View>
@@ -54,13 +62,7 @@ export default function Result() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, padding: 20, gap: 12 },
-  box: {
-    alignItems: "center",
-    padding: 20,
-    borderRadius: 12,
-    backgroundColor: "#eef2ff",
-  },
-  label: { color: "#555" },
+  box: { alignItems: "center", padding: 20, borderRadius: 12 },
   big: { fontSize: 40, fontWeight: "700" },
   heading: { fontSize: 18, fontWeight: "600", marginTop: 8 },
   row: {
@@ -68,8 +70,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     paddingVertical: 10,
     borderBottomWidth: 1,
-    borderBottomColor: "#eee",
   },
   rowScore: { fontWeight: "600" },
-  empty: { color: "#666", marginTop: 10 },
+  empty: { marginTop: 10 },
 });

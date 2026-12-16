@@ -16,26 +16,22 @@ import {
   Question,
   searchQuestions,
 } from "../db/database";
+import { useTheme } from "../theme";
 
 export default function Home() {
   const router = useRouter();
+  const { colors, isDark, toggle } = useTheme();
   const [questions, setQuestions] = useState<Question[]>([]);
   const [search, setSearch] = useState("");
-  const [debug, setDebug] = useState("Loading..."); // temporary debug message
 
   // Reload the list whenever this screen comes into focus (e.g. after adding or editing)
   useFocusEffect(
     useCallback(() => {
       const load = async () => {
-        try {
-          const data = search.trim()
-            ? await searchQuestions(search.trim())
-            : await getQuestions();
-          setQuestions(data);
-          setDebug(`Loaded ${data.length} question(s) from the database`);
-        } catch (e: any) {
-          setDebug(`ERROR: ${e?.message ?? String(e)}`);
-        }
+        const data = search.trim()
+          ? await searchQuestions(search.trim())
+          : await getQuestions();
+        setQuestions(data);
       };
       load();
     }, [search]),
@@ -61,28 +57,45 @@ export default function Home() {
   };
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
       <TextInput
-        style={styles.search}
+        style={[
+          styles.search,
+          {
+            borderColor: colors.border,
+            color: colors.text,
+            backgroundColor: colors.card,
+          },
+        ]}
         placeholder="Search by question or category..."
+        placeholderTextColor={colors.subtext}
         value={search}
         onChangeText={setSearch}
       />
-
-      <Text style={styles.debug}>{debug}</Text>
 
       <FlatList
         data={questions}
         keyExtractor={(item) => String(item.id)}
         ListEmptyComponent={
-          <Text style={styles.empty}>No questions found.</Text>
+          <Text style={[styles.empty, { color: colors.subtext }]}>
+            No questions found.
+          </Text>
         }
         renderItem={({ item }) => (
-          <View style={styles.card}>
+          <View
+            style={[
+              styles.card,
+              { borderColor: colors.border, backgroundColor: colors.card },
+            ]}
+          >
             <View style={{ flex: 1 }}>
-              <Text style={styles.q}>{item.text}</Text>
+              <Text style={[styles.q, { color: colors.text }]}>
+                {item.text}
+              </Text>
               {item.category ? (
-                <Text style={styles.cat}>{item.category}</Text>
+                <Text style={[styles.cat, { color: colors.subtext }]}>
+                  {item.category}
+                </Text>
               ) : null}
             </View>
             <Pressable
@@ -93,10 +106,14 @@ export default function Home() {
                 })
               }
             >
-              <Text style={styles.edit}>Edit</Text>
+              <Text style={[styles.action, { color: colors.primary }]}>
+                Edit
+              </Text>
             </Pressable>
             <Pressable onPress={() => onDelete(item.id!)}>
-              <Text style={styles.del}>Delete</Text>
+              <Text style={[styles.action, { color: colors.danger }]}>
+                Delete
+              </Text>
             </Pressable>
           </View>
         )}
@@ -105,6 +122,11 @@ export default function Home() {
       <View style={styles.buttons}>
         <Button title="Add Question" onPress={() => router.push("/edit")} />
         <Button title="Play Quiz" onPress={() => router.push("/play")} />
+        <Button title="Score History" onPress={() => router.push("/result")} />
+        <Button
+          title={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
+          onPress={toggle}
+        />
       </View>
     </View>
   );
@@ -112,27 +134,18 @@ export default function Home() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, padding: 16 },
-  search: {
-    borderWidth: 1,
-    borderColor: "#ccc",
-    borderRadius: 8,
-    padding: 10,
-    marginBottom: 8,
-  },
-  debug: { color: "#2563eb", marginBottom: 8 },
+  search: { borderWidth: 1, borderRadius: 8, padding: 10, marginBottom: 12 },
   card: {
     flexDirection: "row",
     alignItems: "center",
     borderWidth: 1,
-    borderColor: "#ddd",
     borderRadius: 8,
     padding: 12,
     marginBottom: 8,
   },
   q: { fontSize: 16, fontWeight: "600" },
-  cat: { color: "#666", marginTop: 2 },
-  edit: { color: "#2563eb", fontWeight: "600", padding: 6 },
-  del: { color: "red", fontWeight: "600", padding: 6 },
-  empty: { textAlign: "center", marginTop: 30, color: "#666" },
+  cat: { marginTop: 2 },
+  action: { fontWeight: "600", padding: 6 },
+  empty: { textAlign: "center", marginTop: 30 },
   buttons: { gap: 8, paddingTop: 8 },
 });
