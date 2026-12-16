@@ -1,56 +1,100 @@
-# Welcome to your Expo app 👋
+# Quiz App
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A mobile quiz app built with React Native (Expo). Users can create their own questions, import questions from the internet, play a quiz, and see their score history. All data is stored on the phone, so it stays after the app is closed.
 
-## Get started
+## Features
 
-1. Install dependencies
+- Add, edit, delete and list quiz questions (full CRUD)
+- Play a quiz with questions in random order, with a progress bar
+- Score is saved after every quiz, with a score history screen
+- Input validation with error messages (empty question, missing options, no correct answer selected, no answer chosen while playing)
+- Local storage with SQLite, so data stays after the app is closed
+- Search questions by text or category
+- Dark mode and light mode (toggle on the Home screen)
+- Import questions from the internet using the Open Trivia DB API
+- Clean card-based design with icons
 
+## Screenshots
+
+| Home (Light)                   | Home (Dark)                    | Add Question                 |
+| ------------------------------ | ------------------------------ | ---------------------------- |
+| ![Home](screenshots/home.jpeg) | ![Dark](screenshots/dark.jpeg) | ![Add](screenshots/add.jpeg) |
+
+| Play Quiz                      | Result                             | Light Mode                       |
+| ------------------------------ | ---------------------------------- | -------------------------------- |
+| ![Play](screenshots/play.jpeg) | ![Result](screenshots/result.jpeg) | ![Light](screenshots/light.jpeg) |
+
+## Screens
+
+1. **Home**: list of questions, search bar, and buttons to add, import, play, view history and switch theme
+2. **Add / Edit Question**: form with validation (one screen used for both adding and editing)
+3. **Play Quiz**: one question at a time with a progress bar
+4. **Result**: final score and score history
+
+## Tech Stack
+
+- React Native with Expo and TypeScript
+- Expo Router (navigation)
+- expo-sqlite (local database)
+- @expo/vector-icons (icons)
+- Open Trivia DB (free public API, no key needed)
+
+## Project Structure
+
+```
+src/
+  app/
+    _layout.tsx     navigation and theme setup
+    index.tsx       Home screen
+    edit.tsx        Add / Edit screen
+    play.tsx        Quiz screen
+    result.tsx      Result and history screen
+  components/
+    AppButton.tsx   reusable button
+  db/
+    database.ts     SQLite setup and all database functions
+  api.ts            fetches questions from Open Trivia DB
+  theme.tsx         light and dark colors
+```
+
+## Data Storage
+
+Data is saved in a local SQLite database (`quiz.db`) with two tables:
+
+- `questions`: id, category, text, option1 to option4, correctIndex
+- `scores`: id, date, score, total
+
+## Input Validation
+
+- A question cannot be saved without question text
+- Option 1 and Option 2 are required
+- A correct answer must be selected, and it cannot be an empty option
+- During a quiz, an answer must be selected before moving on
+- Import shows a clear message if there is no internet connection
+
+## How to Run
+
+1. Install [Node.js](https://nodejs.org) (LTS version) and the **Expo Go** app on your phone.
+2. Clone the project and install the packages:
    ```bash
+   git clone https://github.com/bariraaamir/QuizApp.git
+   cd QuizApp
    npm install
    ```
-
-2. Start the app
-
+3. Start the app:
    ```bash
    npx expo start
    ```
+4. Scan the QR code with Expo Go. The phone and the computer must be on the same WiFi.
 
-In the output, you'll find options to open the app in a
+## APK
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+Download the APK: _(add the link here)_
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+## Demo Video
 
-## Get a fresh project
+Watch the demo: _(add the link here)_
 
-When you're ready, run:
+## Author
 
-```bash
-npm run reset-project
-```
-
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
-
-### Other setup steps
-
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Barira Aamir
