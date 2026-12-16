@@ -10,7 +10,9 @@ import {
   TextInput,
   View,
 } from "react-native";
+import { fetchTriviaQuestions } from "../api";
 import {
+  addQuestion,
   deleteQuestion,
   getQuestions,
   Question,
@@ -23,18 +25,21 @@ export default function Home() {
   const { colors, isDark, toggle } = useTheme();
   const [questions, setQuestions] = useState<Question[]>([]);
   const [search, setSearch] = useState("");
+  const [importing, setImporting] = useState(false); // true while downloading
+
+  // Load all questions, or only the ones matching the search text
+  const loadQuestions = useCallback(async () => {
+    const data = search.trim()
+      ? await searchQuestions(search.trim())
+      : await getQuestions();
+    setQuestions(data);
+  }, [search]);
 
   // Reload the list whenever this screen comes into focus (e.g. after adding or editing)
   useFocusEffect(
     useCallback(() => {
-      const load = async () => {
-        const data = search.trim()
-          ? await searchQuestions(search.trim())
-          : await getQuestions();
-        setQuestions(data);
-      };
-      load();
-    }, [search]),
+      loadQuestions();
+    }, [loadQuestions]),
   );
 
   // Ask for confirmation before deleting
@@ -54,6 +59,30 @@ export default function Home() {
         },
       ],
     );
+  };
+
+  // Download questions from the API and save each one in the local database
+  const onImport = async () => {
+    setImporting(true);
+    try {
+      const imported = await fetchTriviaQuestions();
+      for (const q of imported) {
+        await addQuestion(q);
+      }
+      await loadQuestions();
+      Alert.alert(
+        "Import complete",
+        `${imported.length} questions were added.`,
+      );
+    } catch (e: any) {
+      // Shows a friendly message, for example when there is no internet
+      Alert.alert(
+        "Import failed",
+        e?.message ?? "Something went wrong. Check your internet connection.",
+      );
+    } finally {
+      setImporting(false);
+    }
   };
 
   return (
@@ -121,6 +150,11 @@ export default function Home() {
 
       <View style={styles.buttons}>
         <Button title="Add Question" onPress={() => router.push("/edit")} />
+        <Button
+          title={importing ? "Importing..." : "Import Questions from Internet"}
+          onPress={onImport}
+          disabled={importing}
+        />
         <Button title="Play Quiz" onPress={() => router.push("/play")} />
         <Button title="Score History" onPress={() => router.push("/result")} />
         <Button
