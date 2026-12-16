@@ -1,8 +1,8 @@
+import { Ionicons } from "@expo/vector-icons";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import {
     Alert,
-    Button,
     Pressable,
     ScrollView,
     StyleSheet,
@@ -10,8 +10,9 @@ import {
     TextInput,
     View,
 } from "react-native";
+import AppButton from "../components/AppButton";
 import { addQuestion, getQuestionById, updateQuestion } from "../db/database";
-import { useTheme } from "../theme";
+import { shadow, useTheme } from "../theme";
 
 export default function Edit() {
   const router = useRouter();
@@ -79,89 +80,97 @@ export default function Edit() {
     router.back();
   };
 
-  // Shared style for all text inputs
+  // Shared style for text inputs
   const inputStyle = [
     styles.input,
     {
       borderColor: colors.border,
       color: colors.text,
-      backgroundColor: colors.card,
+      backgroundColor: colors.input,
     },
   ];
 
   return (
     <ScrollView
-      contentContainerStyle={styles.container}
       style={{ backgroundColor: colors.background }}
+      contentContainerStyle={styles.container}
+      keyboardShouldPersistTaps="handled"
     >
       <Stack.Screen
         options={{ title: isEdit ? "Edit Question" : "Add Question" }}
       />
 
-      <Text style={[styles.label, { color: colors.text }]}>
-        Category (optional)
-      </Text>
-      <TextInput
-        style={inputStyle}
-        value={category}
-        onChangeText={setCategory}
-        placeholder="e.g. Science"
-        placeholderTextColor={colors.subtext}
-      />
+      {/* Question details */}
+      <View
+        style={[
+          styles.section,
+          shadow,
+          { backgroundColor: colors.card, borderColor: colors.border },
+        ]}
+      >
+        <Text style={[styles.label, { color: colors.subtext }]}>
+          CATEGORY (OPTIONAL)
+        </Text>
+        <TextInput
+          style={inputStyle}
+          value={category}
+          onChangeText={setCategory}
+          placeholder="e.g. Science"
+          placeholderTextColor={colors.subtext}
+        />
 
-      <Text style={[styles.label, { color: colors.text }]}>Question</Text>
-      <TextInput
-        style={inputStyle}
-        value={text}
-        onChangeText={setText}
-        placeholder="Enter your question"
-        placeholderTextColor={colors.subtext}
-        multiline
-      />
+        <Text style={[styles.label, { color: colors.subtext }]}>QUESTION</Text>
+        <TextInput
+          style={[inputStyle, { minHeight: 70, textAlignVertical: "top" }]}
+          value={text}
+          onChangeText={setText}
+          placeholder="Enter your question"
+          placeholderTextColor={colors.subtext}
+          multiline
+        />
+      </View>
 
-      {options.map((opt, i) => (
-        <View key={i}>
-          <Text style={[styles.label, { color: colors.text }]}>
-            Option {i + 1}
-          </Text>
-          <TextInput
-            style={inputStyle}
-            value={opt}
-            onChangeText={(v) => changeOption(i, v)}
-          />
-        </View>
-      ))}
-
-      <Text style={[styles.label, { color: colors.text }]}>
-        Which option is correct?
-      </Text>
-      <View style={styles.row}>
-        {[0, 1, 2, 3].map((i) => (
-          <Pressable
-            key={i}
-            style={[
-              styles.pick,
-              { borderColor: colors.border },
-              correct === i && {
-                backgroundColor: colors.primary,
-                borderColor: colors.primary,
-              },
-            ]}
-            onPress={() => setCorrect(i)}
-          >
-            <Text style={{ color: correct === i ? "#ffffff" : colors.text }}>
-              {i + 1}
-            </Text>
-          </Pressable>
+      {/* Options: tap the circle to mark the correct answer */}
+      <View
+        style={[
+          styles.section,
+          shadow,
+          { backgroundColor: colors.card, borderColor: colors.border },
+        ]}
+      >
+        <Text style={[styles.label, { color: colors.subtext }]}>
+          OPTIONS (TAP THE CIRCLE FOR THE CORRECT ANSWER)
+        </Text>
+        {options.map((opt, i) => (
+          <View key={i} style={styles.optionRow}>
+            <Pressable onPress={() => setCorrect(i)} hitSlop={8}>
+              <Ionicons
+                name={correct === i ? "radio-button-on" : "radio-button-off"}
+                size={26}
+                color={correct === i ? colors.success : colors.subtext}
+              />
+            </Pressable>
+            <TextInput
+              style={[inputStyle, { flex: 1 }]}
+              value={opt}
+              onChangeText={(v) => changeOption(i, v)}
+              placeholder={`Option ${i + 1}${i > 1 ? " (optional)" : ""}`}
+              placeholderTextColor={colors.subtext}
+            />
+          </View>
         ))}
       </View>
 
       {error ? (
-        <Text style={[styles.error, { color: colors.danger }]}>{error}</Text>
+        <View style={[styles.errorBox, { backgroundColor: colors.dangerSoft }]}>
+          <Ionicons name="alert-circle" size={18} color={colors.danger} />
+          <Text style={{ color: colors.danger, flex: 1 }}>{error}</Text>
+        </View>
       ) : null}
 
-      <Button
+      <AppButton
         title={isEdit ? "Update Question" : "Save Question"}
+        icon="checkmark"
         onPress={onSave}
       />
     </ScrollView>
@@ -169,15 +178,16 @@ export default function Edit() {
 }
 
 const styles = StyleSheet.create({
-  container: { padding: 20, gap: 8 },
-  label: { fontWeight: "600", marginTop: 6 },
-  input: { borderWidth: 1, borderRadius: 8, padding: 10 },
-  row: { flexDirection: "row", gap: 10, marginVertical: 8 },
-  pick: {
-    borderWidth: 1,
-    borderRadius: 8,
-    paddingVertical: 10,
-    paddingHorizontal: 18,
+  container: { padding: 16, gap: 14 },
+  section: { borderWidth: 1, borderRadius: 16, padding: 14, gap: 8 },
+  label: { fontSize: 12, fontWeight: "700", marginTop: 4 },
+  input: { borderWidth: 1, borderRadius: 12, padding: 12 },
+  optionRow: { flexDirection: "row", alignItems: "center", gap: 10 },
+  errorBox: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    padding: 12,
+    borderRadius: 12,
   },
-  error: { marginVertical: 8 },
 });

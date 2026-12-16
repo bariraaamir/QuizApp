@@ -1,8 +1,10 @@
+import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
-import { Button, FlatList, StyleSheet, Text, View } from "react-native";
+import { FlatList, StyleSheet, Text, View } from "react-native";
+import AppButton from "../components/AppButton";
 import { getScores, Score } from "../db/database";
-import { useTheme } from "../theme";
+import { shadow, useTheme } from "../theme";
 
 export default function Result() {
   const router = useRouter();
@@ -21,13 +23,45 @@ export default function Result() {
     }, []),
   );
 
+  // Work out the percentage and a message for the latest quiz
+  const hasResult = score !== undefined && total !== undefined;
+  const percent = hasResult
+    ? Math.round((Number(score) / Number(total)) * 100)
+    : 0;
+  const message =
+    percent >= 80
+      ? "Excellent work!"
+      : percent >= 50
+        ? "Good job, keep going!"
+        : "Keep practicing!";
+
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
-      {score !== undefined && (
-        <View style={[styles.box, { backgroundColor: colors.highlight }]}>
-          <Text style={{ color: colors.subtext }}>Your score</Text>
-          <Text style={[styles.big, { color: colors.text }]}>
-            {score} / {total}
+      {/* Score circle for the quiz that was just played */}
+      {hasResult && (
+        <View
+          style={[
+            styles.resultCard,
+            shadow,
+            { backgroundColor: colors.card, borderColor: colors.border },
+          ]}
+        >
+          <View
+            style={[
+              styles.circle,
+              {
+                borderColor: colors.primary,
+                backgroundColor: colors.primarySoft,
+              },
+            ]}
+          >
+            <Text style={[styles.big, { color: colors.primary }]}>
+              {score}/{total}
+            </Text>
+            <Text style={{ color: colors.subtext }}>{percent}%</Text>
+          </View>
+          <Text style={[styles.message, { color: colors.text }]}>
+            {message}
           </Text>
         </View>
       )}
@@ -39,38 +73,69 @@ export default function Result() {
         data={history}
         keyExtractor={(item) => String(item.id)}
         ListEmptyComponent={
-          <Text style={[styles.empty, { color: colors.subtext }]}>
+          <Text style={{ color: colors.subtext, marginTop: 10 }}>
             No quizzes played yet.
           </Text>
         }
         renderItem={({ item }) => (
-          <View style={[styles.row, { borderBottomColor: colors.border }]}>
-            <Text style={{ color: colors.text }}>
+          <View
+            style={[
+              styles.row,
+              { backgroundColor: colors.card, borderColor: colors.border },
+            ]}
+          >
+            <Ionicons name="trophy-outline" size={20} color={colors.primary} />
+            <Text style={{ color: colors.text, flex: 1 }}>
               {new Date(item.date).toLocaleString()}
             </Text>
-            <Text style={[styles.rowScore, { color: colors.text }]}>
-              {item.score} / {item.total}
-            </Text>
+            <View
+              style={[styles.pill, { backgroundColor: colors.primarySoft }]}
+            >
+              <Text style={{ color: colors.primary, fontWeight: "700" }}>
+                {item.score}/{item.total}
+              </Text>
+            </View>
           </View>
         )}
       />
 
-      <Button title="Back to Home" onPress={() => router.replace("/")} />
+      <AppButton
+        title="Back to Home"
+        icon="home-outline"
+        onPress={() => router.replace("/")}
+      />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 20, gap: 12 },
-  box: { alignItems: "center", padding: 20, borderRadius: 12 },
-  big: { fontSize: 40, fontWeight: "700" },
-  heading: { fontSize: 18, fontWeight: "600", marginTop: 8 },
+  container: { flex: 1, padding: 16, gap: 12 },
+  resultCard: {
+    alignItems: "center",
+    borderWidth: 1,
+    borderRadius: 20,
+    padding: 20,
+    gap: 12,
+  },
+  circle: {
+    width: 130,
+    height: 130,
+    borderRadius: 65,
+    borderWidth: 6,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  big: { fontSize: 32, fontWeight: "800" },
+  message: { fontSize: 18, fontWeight: "700" },
+  heading: { fontSize: 18, fontWeight: "700", marginTop: 4 },
   row: {
     flexDirection: "row",
-    justifyContent: "space-between",
-    paddingVertical: 10,
-    borderBottomWidth: 1,
+    alignItems: "center",
+    gap: 10,
+    borderWidth: 1,
+    borderRadius: 14,
+    padding: 12,
+    marginBottom: 8,
   },
-  rowScore: { fontWeight: "600" },
-  empty: { marginTop: 10 },
+  pill: { paddingHorizontal: 12, paddingVertical: 4, borderRadius: 20 },
 });

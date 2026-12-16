@@ -1,8 +1,8 @@
-import { useFocusEffect, useRouter } from "expo-router";
+import { Ionicons } from "@expo/vector-icons";
+import { Stack, useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
 import {
   Alert,
-  Button,
   FlatList,
   Pressable,
   StyleSheet,
@@ -11,6 +11,7 @@ import {
   View,
 } from "react-native";
 import { fetchTriviaQuestions } from "../api";
+import AppButton from "../components/AppButton";
 import {
   addQuestion,
   deleteQuestion,
@@ -18,7 +19,7 @@ import {
   Question,
   searchQuestions,
 } from "../db/database";
-import { useTheme } from "../theme";
+import { shadow, useTheme } from "../theme";
 
 export default function Home() {
   const router = useRouter();
@@ -87,79 +88,150 @@ export default function Home() {
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
-      <TextInput
-        style={[
-          styles.search,
-          {
-            borderColor: colors.border,
-            color: colors.text,
-            backgroundColor: colors.card,
-          },
-        ]}
-        placeholder="Search by question or category..."
-        placeholderTextColor={colors.subtext}
-        value={search}
-        onChangeText={setSearch}
+      {/* Dark mode toggle in the header */}
+      <Stack.Screen
+        options={{
+          title: "Quiz App",
+          headerRight: () => (
+            <Pressable onPress={toggle} hitSlop={10}>
+              <Ionicons
+                name={isDark ? "sunny" : "moon"}
+                size={22}
+                color={colors.text}
+              />
+            </Pressable>
+          ),
+        }}
       />
 
+      {/* Top banner with the main action */}
+      <View style={[styles.banner, { backgroundColor: colors.primary }]}>
+        <Text style={styles.bannerTitle}>Ready for a quiz?</Text>
+        <Text style={styles.bannerSub}>
+          {questions.length} question(s) saved
+        </Text>
+        <AppButton
+          title="Play Quiz"
+          icon="play"
+          variant="secondary"
+          onPress={() => router.push("/play")}
+          style={{ marginTop: 14 }}
+        />
+      </View>
+
+      {/* Search bar */}
+      <View
+        style={[
+          styles.searchBox,
+          { backgroundColor: colors.card, borderColor: colors.border },
+        ]}
+      >
+        <Ionicons name="search" size={18} color={colors.subtext} />
+        <TextInput
+          style={[styles.searchInput, { color: colors.text }]}
+          placeholder="Search by question or category..."
+          placeholderTextColor={colors.subtext}
+          value={search}
+          onChangeText={setSearch}
+        />
+      </View>
+
+      {/* Question list */}
       <FlatList
         data={questions}
         keyExtractor={(item) => String(item.id)}
+        contentContainerStyle={{ paddingBottom: 8 }}
         ListEmptyComponent={
-          <Text style={[styles.empty, { color: colors.subtext }]}>
-            No questions found.
-          </Text>
+          <View style={styles.emptyBox}>
+            <Ionicons
+              name="help-circle-outline"
+              size={48}
+              color={colors.subtext}
+            />
+            <Text style={[styles.empty, { color: colors.subtext }]}>
+              No questions found.
+            </Text>
+          </View>
         }
         renderItem={({ item }) => (
           <View
             style={[
               styles.card,
-              { borderColor: colors.border, backgroundColor: colors.card },
+              shadow,
+              { backgroundColor: colors.card, borderColor: colors.border },
             ]}
           >
             <View style={{ flex: 1 }}>
+              {item.category ? (
+                <View
+                  style={[styles.chip, { backgroundColor: colors.primarySoft }]}
+                >
+                  <Text style={[styles.chipText, { color: colors.primary }]}>
+                    {item.category}
+                  </Text>
+                </View>
+              ) : null}
               <Text style={[styles.q, { color: colors.text }]}>
                 {item.text}
               </Text>
-              {item.category ? (
-                <Text style={[styles.cat, { color: colors.subtext }]}>
-                  {item.category}
-                </Text>
-              ) : null}
             </View>
-            <Pressable
-              onPress={() =>
-                router.push({
-                  pathname: "/edit",
-                  params: { id: String(item.id) },
-                })
-              }
-            >
-              <Text style={[styles.action, { color: colors.primary }]}>
-                Edit
-              </Text>
-            </Pressable>
-            <Pressable onPress={() => onDelete(item.id!)}>
-              <Text style={[styles.action, { color: colors.danger }]}>
-                Delete
-              </Text>
-            </Pressable>
+
+            <View style={styles.actions}>
+              <Pressable
+                style={[
+                  styles.iconBtn,
+                  { backgroundColor: colors.primarySoft },
+                ]}
+                onPress={() =>
+                  router.push({
+                    pathname: "/edit",
+                    params: { id: String(item.id) },
+                  })
+                }
+              >
+                <Ionicons
+                  name="create-outline"
+                  size={18}
+                  color={colors.primary}
+                />
+              </Pressable>
+              <Pressable
+                style={[styles.iconBtn, { backgroundColor: colors.dangerSoft }]}
+                onPress={() => onDelete(item.id!)}
+              >
+                <Ionicons
+                  name="trash-outline"
+                  size={18}
+                  color={colors.danger}
+                />
+              </Pressable>
+            </View>
           </View>
         )}
       />
 
-      <View style={styles.buttons}>
-        <Button title="Add Question" onPress={() => router.push("/edit")} />
-        <Button
-          title={importing ? "Importing..." : "Import Questions from Internet"}
-          onPress={onImport}
-          disabled={importing}
+      {/* Bottom buttons */}
+      <View style={styles.bottomRow}>
+        <AppButton
+          title="Add"
+          icon="add"
+          onPress={() => router.push("/edit")}
+          style={styles.flex}
         />
-        <Button title="Play Quiz" onPress={() => router.push("/play")} />
-        <Button title="Score History" onPress={() => router.push("/result")} />
-        <Button
-          title={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
-          onPress={toggle}
+        <AppButton
+          title={importing ? "Loading" : "Import"}
+          icon="cloud-download-outline"
+          variant="secondary"
+          onPress={onImport}
+          loading={importing}
+          style={styles.flex}
+        />
+        <AppButton
+          title="History"
+          icon="time-outline"
+          variant="secondary"
+          onPress={() => router.push("/result")}
+          style={styles.flex}
         />
       </View>
     </View>
@@ -167,19 +239,47 @@ export default function Home() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 16 },
-  search: { borderWidth: 1, borderRadius: 8, padding: 10, marginBottom: 12 },
+  container: { flex: 1, paddingHorizontal: 16, paddingBottom: 12 },
+  banner: { borderRadius: 20, padding: 18, marginBottom: 14 },
+  bannerTitle: { color: "#FFFFFF", fontSize: 22, fontWeight: "800" },
+  bannerSub: { color: "#E0E7FF", marginTop: 4 },
+  searchBox: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    borderWidth: 1,
+    borderRadius: 14,
+    paddingHorizontal: 12,
+    marginBottom: 12,
+  },
+  searchInput: { flex: 1, paddingVertical: 12 },
   card: {
     flexDirection: "row",
     alignItems: "center",
     borderWidth: 1,
-    borderRadius: 8,
-    padding: 12,
-    marginBottom: 8,
+    borderRadius: 16,
+    padding: 14,
+    marginBottom: 10,
   },
-  q: { fontSize: 16, fontWeight: "600" },
-  cat: { marginTop: 2 },
-  action: { fontWeight: "600", padding: 6 },
-  empty: { textAlign: "center", marginTop: 30 },
-  buttons: { gap: 8, paddingTop: 8 },
+  chip: {
+    alignSelf: "flex-start",
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+    borderRadius: 20,
+    marginBottom: 6,
+  },
+  chipText: { fontSize: 12, fontWeight: "700" },
+  q: { fontSize: 15, fontWeight: "600" },
+  actions: { flexDirection: "row", gap: 8, marginLeft: 10 },
+  iconBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  emptyBox: { alignItems: "center", marginTop: 40, gap: 8 },
+  empty: { fontSize: 15 },
+  bottomRow: { flexDirection: "row", gap: 10, paddingTop: 8 },
+  flex: { flex: 1 },
 });

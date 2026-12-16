@@ -1,8 +1,10 @@
+import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
-import { Button, Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import AppButton from "../components/AppButton";
 import { getQuestions, Question, saveScore } from "../db/database";
-import { useTheme } from "../theme";
+import { shadow, useTheme } from "../theme";
 
 export default function Play() {
   const router = useRouter();
@@ -34,16 +36,22 @@ export default function Play() {
   if (questions.length === 0) {
     return (
       <View style={[styles.center, { backgroundColor: colors.background }]}>
+        <Ionicons name="help-circle-outline" size={64} color={colors.subtext} />
         <Text style={[styles.empty, { color: colors.text }]}>
           There are no questions yet. Add some questions first.
         </Text>
-        <Button title="Add Question" onPress={() => router.replace("/edit")} />
+        <AppButton
+          title="Add Question"
+          icon="add"
+          onPress={() => router.replace("/edit")}
+        />
       </View>
     );
   }
 
   const q = questions[index];
   const total = questions.length;
+  const percent = Math.round(((index + 1) / total) * 100);
 
   // Keep the original index of each option so we can compare with correctIndex.
   // Empty options (option 3 and 4 are optional) are skipped.
@@ -77,39 +85,90 @@ export default function Play() {
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
-      <Text style={{ color: colors.subtext }}>
-        Question {index + 1} of {total}
-      </Text>
-      <Text style={[styles.question, { color: colors.text }]}>{q.text}</Text>
-
-      {options.map((o) => (
-        <Pressable
-          key={o.i}
+      {/* Progress bar */}
+      <View style={styles.progressRow}>
+        <Text style={{ color: colors.subtext, fontWeight: "600" }}>
+          Question {index + 1} of {total}
+        </Text>
+        {q.category ? (
+          <Text style={{ color: colors.primary, fontWeight: "700" }}>
+            {q.category}
+          </Text>
+        ) : null}
+      </View>
+      <View style={[styles.track, { backgroundColor: colors.border }]}>
+        <View
           style={[
-            styles.option,
-            { borderColor: colors.border, backgroundColor: colors.card },
-            selected === o.i && {
+            styles.fill,
+            {
               backgroundColor: colors.primary,
-              borderColor: colors.primary,
+              width: `${percent}%` as `${number}%`,
             },
           ]}
-          onPress={() => setSelected(o.i)}
-        >
-          <Text
-            style={{
-              fontSize: 16,
-              color: selected === o.i ? "#ffffff" : colors.text,
-            }}
+        />
+      </View>
+
+      {/* Question card */}
+      <View
+        style={[
+          styles.questionCard,
+          shadow,
+          { backgroundColor: colors.card, borderColor: colors.border },
+        ]}
+      >
+        <Text style={[styles.question, { color: colors.text }]}>{q.text}</Text>
+      </View>
+
+      {/* Answer options */}
+      {options.map((o, pos) => {
+        const isSelected = selected === o.i;
+        return (
+          <Pressable
+            key={o.i}
+            onPress={() => setSelected(o.i)}
+            style={[
+              styles.option,
+              { borderColor: colors.border, backgroundColor: colors.card },
+              isSelected && {
+                borderColor: colors.primary,
+                backgroundColor: colors.primarySoft,
+              },
+            ]}
           >
-            {o.label}
-          </Text>
-        </Pressable>
-      ))}
+            <View
+              style={[
+                styles.badge,
+                {
+                  backgroundColor: isSelected
+                    ? colors.primary
+                    : colors.primarySoft,
+                },
+              ]}
+            >
+              <Text
+                style={{
+                  color: isSelected ? "#FFFFFF" : colors.primary,
+                  fontWeight: "700",
+                }}
+              >
+                {String.fromCharCode(65 + pos)}
+              </Text>
+            </View>
+            <Text style={[styles.optionText, { color: colors.text }]}>
+              {o.label}
+            </Text>
+          </Pressable>
+        );
+      })}
 
-      {error ? <Text style={{ color: colors.danger }}>{error}</Text> : null}
+      {error ? (
+        <Text style={{ color: colors.danger, fontWeight: "600" }}>{error}</Text>
+      ) : null}
 
-      <Button
+      <View style={{ flex: 1 }} />
+      <AppButton
         title={index === total - 1 ? "Finish" : "Next"}
+        icon={index === total - 1 ? "checkmark-done" : "arrow-forward"}
         onPress={onNext}
       />
     </View>
@@ -117,9 +176,39 @@ export default function Play() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 20, gap: 12 },
-  center: { flex: 1, justifyContent: "center", padding: 20, gap: 12 },
+  container: { flex: 1, padding: 16, gap: 12 },
+  center: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    padding: 24,
+    gap: 14,
+  },
   empty: { textAlign: "center", fontSize: 16 },
-  question: { fontSize: 22, fontWeight: "600", marginVertical: 12 },
-  option: { borderWidth: 1, borderRadius: 8, padding: 14 },
+  progressRow: { flexDirection: "row", justifyContent: "space-between" },
+  track: { height: 8, borderRadius: 4, overflow: "hidden" },
+  fill: { height: 8, borderRadius: 4 },
+  questionCard: {
+    borderWidth: 1,
+    borderRadius: 18,
+    padding: 20,
+    marginVertical: 6,
+  },
+  question: { fontSize: 20, fontWeight: "700", lineHeight: 28 },
+  option: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    borderWidth: 2,
+    borderRadius: 14,
+    padding: 12,
+  },
+  badge: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  optionText: { flex: 1, fontSize: 16, fontWeight: "500" },
 });
