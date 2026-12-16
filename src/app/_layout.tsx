@@ -1,18 +1,23 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
+import { Stack } from "expo-router";
+import { useEffect, useState } from "react";
+import { initDB } from "../db/database";
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
+export default function RootLayout() {
+  const [ready, setReady] = useState(false);
 
-SplashScreen.preventAutoHideAsync();
+  // App khulte hi database tayyar karo
+  useEffect(() => {
+    initDB().then(() => setReady(true));
+  }, []);
 
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
+  if (!ready) return null; // DB tayyar hone tak kuch mat dikhao
+
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
-    </ThemeProvider>
+    <Stack>
+      <Stack.Screen name="index" options={{ title: "Quiz App" }} />
+      <Stack.Screen name="edit" options={{ title: "Add / Edit Question" }} />
+      <Stack.Screen name="play" options={{ title: "Play Quiz" }} />
+      <Stack.Screen name="result" options={{ title: "Result" }} />
+    </Stack>
   );
 }
