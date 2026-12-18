@@ -89,7 +89,7 @@ Data is saved in a local SQLite database (`quiz.db`) with two tables:
 
 ## APK
 
-Download the APK: _(add the link here)_
+Download the APK: [(https://expo.dev/accounts/bariraaamir/projects/QuizApp/builds/a827fd0e-9816-4fe9-ae65-1608fffd5603)]
 
 ## Demo Video
 
