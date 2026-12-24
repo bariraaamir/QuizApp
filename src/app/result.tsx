@@ -1,9 +1,9 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
-import { FlatList, StyleSheet, Text, View } from "react-native";
+import { Alert, FlatList, StyleSheet, Text, View } from "react-native";
 import AppButton from "../components/AppButton";
-import { getScores, Score } from "../db/database";
+import { clearScores, getScores, Score } from "../db/database";
 import { shadow, useTheme } from "../theme";
 
 export default function Result() {
@@ -22,6 +22,21 @@ export default function Result() {
       getScores().then(setHistory);
     }, []),
   );
+
+  // Ask for confirmation, then delete the whole history
+  const onClear = () => {
+    Alert.alert("Clear history", "Delete all saved scores?", [
+      { text: "Cancel", style: "cancel" },
+      {
+        text: "Clear",
+        style: "destructive",
+        onPress: async () => {
+          await clearScores();
+          setHistory([]); // empty the list on screen too
+        },
+      },
+    ]);
+  };
 
   // Work out the percentage and a message for the latest quiz
   const hasResult = score !== undefined && total !== undefined;
@@ -99,6 +114,15 @@ export default function Result() {
         )}
       />
 
+      {/* Only show the clear button when there is something to clear */}
+      {history.length > 0 && (
+        <AppButton
+          title="Clear History"
+          icon="trash-outline"
+          variant="danger"
+          onPress={onClear}
+        />
+      )}
       <AppButton
         title="Back to Home"
         icon="home-outline"
