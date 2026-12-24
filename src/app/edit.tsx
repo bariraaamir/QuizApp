@@ -2,13 +2,13 @@ import { Ionicons } from "@expo/vector-icons";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import {
-    Alert,
-    Pressable,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TextInput,
-    View,
+  Alert,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
 } from "react-native";
 import AppButton from "../components/AppButton";
 import { addQuestion, getQuestionById, updateQuestion } from "../db/database";
@@ -25,6 +25,7 @@ export default function Edit() {
   const [options, setOptions] = useState(["", "", "", ""]);
   const [correct, setCorrect] = useState<number | null>(null);
   const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false); // true while the question is being saved
 
   // When editing, load the saved question and fill the form
   useEffect(() => {
@@ -56,6 +57,8 @@ export default function Edit() {
   };
 
   const onSave = async () => {
+    if (saving) return; // ignore extra taps while a save is running
+
     const msg = validate();
     setError(msg);
     if (msg) return; // stop if there is an error
@@ -70,14 +73,21 @@ export default function Edit() {
       correctIndex: correct!,
     };
 
-    if (isEdit) {
-      await updateQuestion(Number(id), question);
-      Alert.alert("Updated", "Your question has been updated.");
-    } else {
-      await addQuestion(question);
-      Alert.alert("Saved", "Your question has been saved.");
+    setSaving(true);
+    try {
+      if (isEdit) {
+        await updateQuestion(Number(id), question);
+        Alert.alert("Updated", "Your question has been updated.");
+      } else {
+        await addQuestion(question);
+        Alert.alert("Saved", "Your question has been saved.");
+      }
+      router.back();
+    } catch {
+      setError("Could not save the question. Please try again.");
+    } finally {
+      setSaving(false); // allow saving again
     }
-    router.back();
   };
 
   // Shared style for text inputs
@@ -172,6 +182,7 @@ export default function Edit() {
         title={isEdit ? "Update Question" : "Save Question"}
         icon="checkmark"
         onPress={onSave}
+        loading={saving}
       />
     </ScrollView>
   );

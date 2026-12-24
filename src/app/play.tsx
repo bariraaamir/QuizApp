@@ -16,6 +16,7 @@ export default function Play() {
   const [score, setScore] = useState(0);
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState("");
+  const [finishing, setFinishing] = useState(false); // true while the final score is being saved
 
   // Load the questions in random order every time the screen opens
   useFocusEffect(
@@ -26,6 +27,7 @@ export default function Play() {
         setSelected(null);
         setScore(0);
         setError("");
+        setFinishing(false);
         setLoaded(true);
       });
     }, []),
@@ -61,6 +63,8 @@ export default function Play() {
     .filter((o) => o.label && o.label.trim() !== "");
 
   const onNext = async () => {
+    if (finishing) return; // ignore extra taps while the score is being saved
+
     // Validation: an answer must be selected
     if (selected === null) {
       setError("Please select an answer.");
@@ -71,12 +75,18 @@ export default function Play() {
     const newScore = score + (selected === q.correctIndex ? 1 : 0);
 
     if (index === total - 1) {
-      // Last question: save the score and open the result screen
-      await saveScore(newScore, total);
-      router.replace({
-        pathname: "/result",
-        params: { score: String(newScore), total: String(total) },
-      });
+      // Last question: save the score once and open the result screen
+      setFinishing(true);
+      try {
+        await saveScore(newScore, total);
+        router.replace({
+          pathname: "/result",
+          params: { score: String(newScore), total: String(total) },
+        });
+      } catch {
+        setFinishing(false);
+        setError("Could not save your score. Please try again.");
+      }
     } else {
       setScore(newScore);
       setIndex(index + 1);
@@ -171,6 +181,7 @@ export default function Play() {
         title={index === total - 1 ? "Finish" : "Next"}
         icon={index === total - 1 ? "checkmark-done" : "arrow-forward"}
         onPress={onNext}
+        loading={finishing}
       />
     </View>
   );
