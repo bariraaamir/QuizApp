@@ -1,5 +1,12 @@
-import { createContext, ReactNode, useContext, useState } from "react";
+import {
+  createContext,
+  ReactNode,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
 import { useColorScheme } from "react-native";
+import { getSetting, setSetting } from "./db/database";
 
 // Color sets for the two modes
 export const lightColors = {
@@ -54,15 +61,31 @@ const ThemeContext = createContext<ThemeContextType>({
 // Wraps the whole app and shares the current theme with every screen
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const system = useColorScheme(); // the phone's own setting
-  const [isDark, setIsDark] = useState(system === "dark"); // start with the phone's setting
+  const [isDark, setIsDark] = useState(system === "dark");
+  const [loaded, setLoaded] = useState(false); // true once the saved choice has been checked
+
+  // Load the saved choice once. If nothing was saved, keep the phone's setting.
+  useEffect(() => {
+    getSetting("theme")
+      .then((saved) => {
+        if (saved) setIsDark(saved === "dark");
+      })
+      .catch(() => {}) // if reading fails, just use the phone's setting
+      .finally(() => setLoaded(true));
+  }, []);
+
+  // Flip the theme and save the new choice
+  const toggle = () => {
+    const next = !isDark;
+    setIsDark(next);
+    setSetting("theme", next ? "dark" : "light").catch(() => {});
+  };
+
+  if (!loaded) return null; // avoid a flash of the wrong theme
 
   return (
     <ThemeContext.Provider
-      value={{
-        isDark,
-        colors: isDark ? darkColors : lightColors,
-        toggle: () => setIsDark((d) => !d),
-      }}
+      value={{ isDark, colors: isDark ? darkColors : lightColors, toggle }}
     >
       {children}
     </ThemeContext.Provider>
