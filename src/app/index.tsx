@@ -13,7 +13,7 @@ import {
 import { fetchTriviaQuestions } from "../api";
 import AppButton from "../components/AppButton";
 import {
-  addQuestion,
+  addQuestionsIfNew,
   deleteQuestion,
   getQuestions,
   Question,
@@ -62,18 +62,19 @@ export default function Home() {
     );
   };
 
-  // Download questions from the API and save each one in the local database
+  // Download questions from the API and save them in one transaction, skipping duplicates
   const onImport = async () => {
+    if (importing) return; // ignore extra taps while an import is running
     setImporting(true);
     try {
       const imported = await fetchTriviaQuestions();
-      for (const q of imported) {
-        await addQuestion(q);
-      }
+      const added = await addQuestionsIfNew(imported);
       await loadQuestions();
       Alert.alert(
         "Import complete",
-        `${imported.length} questions were added.`,
+        added > 0
+          ? `${added} new question(s) were added.`
+          : "No new questions. These were already imported.",
       );
     } catch (e: any) {
       // Shows a friendly message, for example when there is no internet
