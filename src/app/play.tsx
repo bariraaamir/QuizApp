@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import AppButton from "../components/AppButton";
 import { getQuestions, Question, saveScore } from "../db/database";
 import { shadow, useTheme } from "../theme";
+import { shuffle } from "../utils";
 
 export default function Play() {
   const router = useRouter();
@@ -20,7 +21,7 @@ export default function Play() {
   useFocusEffect(
     useCallback(() => {
       getQuestions().then((data) => {
-        setQuestions([...data].sort(() => Math.random() - 0.5));
+        setQuestions(shuffle(data));
         setIndex(0);
         setSelected(null);
         setScore(0);

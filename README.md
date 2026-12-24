@@ -93,7 +93,7 @@ Download the APK: [(https://expo.dev/accounts/bariraaamir/projects/QuizApp/build
 
 ## Demo Video
 
-Watch the demo: _(add the link here)_
+Watch the demo: (https://drive.google.com/file/d/1lKRfSrbk60n1qGgeYLzXEocdNITbuOJP/view?usp=drivesdk)
 
 ## Author
 

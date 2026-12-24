@@ -1,4 +1,5 @@
 import { Question } from "./db/database";
+import { shuffle } from "./utils";
 
 // Open Trivia DB: 10 multiple-choice questions.
 // encode=url3986 avoids HTML symbols like &quot; in the text.
@@ -12,11 +13,6 @@ type ApiQuestion = {
   correct_answer: string;
   incorrect_answers: string[];
 };
-
-// Mix the options so the correct answer is not always first
-function shuffle<T>(items: T[]): T[] {
-  return [...items].sort(() => Math.random() - 0.5);
-}
 
 // Download questions from the internet and convert them to our Question shape
 export async function fetchTriviaQuestions(): Promise<Question[]> {
@@ -35,7 +31,7 @@ export async function fetchTriviaQuestions(): Promise<Question[]> {
   return (data.results as ApiQuestion[]).map((item) => {
     const correct = decodeURIComponent(item.correct_answer);
     const wrong = item.incorrect_answers.map((a) => decodeURIComponent(a));
-    const options = shuffle([correct, ...wrong]);
+    const options = shuffle([correct, ...wrong]); // mix the options so the correct answer is not always first
 
     return {
       category: decodeURIComponent(item.category),
