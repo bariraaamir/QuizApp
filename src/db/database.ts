@@ -44,6 +44,10 @@ function getDB(): Promise<SQLite.SQLiteDatabase> {
           score INTEGER NOT NULL,
           total INTEGER NOT NULL
         );
+        CREATE TABLE IF NOT EXISTS settings (
+          key TEXT PRIMARY KEY,
+          value TEXT NOT NULL
+        );
       `);
       return db;
     })();
@@ -56,22 +60,48 @@ export async function initDB() {
   await getDB();
 }
 
+const INSERT_SQL = `INSERT INTO questions (category, text, option1, option2, option3, option4, correctIndex)
+                    VALUES (?, ?, ?, ?, ?, ?, ?)`;
+
 // CREATE: save a new question
 export async function addQuestion(q: Question) {
   const db = await getDB();
-  await db.runAsync(
-    `INSERT INTO questions (category, text, option1, option2, option3, option4, correctIndex)
-     VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    [
-      q.category,
-      q.text,
-      q.option1,
-      q.option2,
-      q.option3,
-      q.option4,
-      q.correctIndex,
-    ],
-  );
+  await db.runAsync(INSERT_SQL, [
+    q.category,
+    q.text,
+    q.option1,
+    q.option2,
+    q.option3,
+    q.option4,
+    q.correctIndex,
+  ]);
+}
+
+// CREATE: save many questions in ONE transaction (all are saved, or none).
+// Questions whose text already exists are skipped. Returns how many were added.
+export async function addQuestionsIfNew(list: Question[]): Promise<number> {
+  const db = await getDB();
+  let added = 0;
+  await db.withTransactionAsync(async () => {
+    for (const q of list) {
+      const existing = await db.getFirstAsync<{ id: number }>(
+        "SELECT id FROM questions WHERE text = ?",
+        [q.text],
+      );
+      if (existing) continue; // skip duplicates
+      await db.runAsync(INSERT_SQL, [
+        q.category,
+        q.text,
+        q.option1,
+        q.option2,
+        q.option3,
+        q.option4,
+        q.correctIndex,
+      ]);
+      added++;
+    }
+  });
+  return added;
 }
 
 // READ: get all questions
@@ -91,12 +121,15 @@ export async function getQuestionById(id: number): Promise<Question | null> {
   );
 }
 
-// READ: search by question text or category
+// READ: search by question text or category.
+// The characters \ % _ are escaped so they are searched as normal text, not as SQL wildcards.
 export async function searchQuestions(term: string): Promise<Question[]> {
   const db = await getDB();
-  const like = `%${term}%`;
+  const like = `%${term.replace(/[\\%_]/g, "\\$&")}%`;
   return await db.getAllAsync<Question>(
-    "SELECT * FROM questions WHERE text LIKE ? OR category LIKE ? ORDER BY id DESC",
+    `SELECT * FROM questions
+     WHERE text LIKE ? ESCAPE '\\' OR category LIKE ? ESCAPE '\\'
+     ORDER BY id DESC`,
     [like, like],
   );
 }
@@ -140,4 +173,29 @@ export async function saveScore(score: number, total: number) {
 export async function getScores(): Promise<Score[]> {
   const db = await getDB();
   return await db.getAllAsync<Score>("SELECT * FROM scores ORDER BY id DESC");
+}
+
+// SCORES: delete the whole score history
+export async function clearScores() {
+  const db = await getDB();
+  await db.runAsync("DELETE FROM scores");
+}
+
+// SETTINGS: read one saved setting (returns null if it was never saved)
+export async function getSetting(key: string): Promise<string | null> {
+  const db = await getDB();
+  const row = await db.getFirstAsync<{ value: string }>(
+    "SELECT value FROM settings WHERE key = ?",
+    [key],
+  );
+  return row ? row.value : null;
+}
+
+// SETTINGS: save or overwrite one setting
+export async function setSetting(key: string, value: string) {
+  const db = await getDB();
+  await db.runAsync(
+    "INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)",
+    [key, value],
+  );
 }
