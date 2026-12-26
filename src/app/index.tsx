@@ -12,6 +12,7 @@ import {
 } from "react-native";
 import { fetchTriviaQuestions } from "../api";
 import AppButton from "../components/AppButton";
+import Logo from "../components/Logo";
 import {
   addQuestionsIfNew,
   deleteQuestion,
@@ -89,10 +90,11 @@ export default function Home() {
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
-      {/* Dark mode toggle in the header */}
+      {/* Logo as the header title, and the dark mode toggle on the right */}
       <Stack.Screen
         options={{
           title: "Quiz App",
+          headerTitle: () => <Logo />,
           headerRight: () => (
             <Pressable onPress={toggle} hitSlop={10}>
               <Ionicons
