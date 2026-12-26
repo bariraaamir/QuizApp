@@ -114,20 +114,31 @@ export default function Result() {
         )}
       />
 
-      {/* Only show the clear button when there is something to clear */}
-      {history.length > 0 && (
-        <AppButton
-          title="Clear History"
-          icon="trash-outline"
-          variant="danger"
-          onPress={onClear}
-        />
-      )}
+      {/* Main action: start a new quiz right away */}
       <AppButton
-        title="Back to Home"
-        icon="home-outline"
-        onPress={() => router.replace("/")}
+        title={hasResult ? "Play again" : "Play quiz"}
+        icon="refresh"
+        onPress={() => router.replace("/play")}
       />
+      <View style={styles.bottomRow}>
+        <AppButton
+          title="Home"
+          icon="home-outline"
+          variant="secondary"
+          onPress={() => router.replace("/")}
+          style={styles.flex}
+        />
+        {/* Only show the clear button when there is something to clear */}
+        {history.length > 0 && (
+          <AppButton
+            title="Clear history"
+            icon="trash-outline"
+            variant="secondary"
+            onPress={onClear}
+            style={styles.flex}
+          />
+        )}
+      </View>
     </View>
   );
 }
@@ -162,4 +173,6 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   pill: { paddingHorizontal: 12, paddingVertical: 4, borderRadius: 20 },
+  bottomRow: { flexDirection: "row", gap: 10 },
+  flex: { flex: 1 },
 });
