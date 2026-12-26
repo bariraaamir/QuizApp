@@ -1,45 +1,45 @@
-import {
-  createContext,
-  ReactNode,
-  useContext,
-  useEffect,
-  useState,
-} from "react";
-import { useColorScheme } from "react-native";
-import { getSetting, setSetting } from "./db/database";
+import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
+import { useColorScheme } from 'react-native';
+import { getSetting, setSetting } from './db/database';
 
 // Color sets for the two modes
 export const lightColors = {
-  background: "#F4F6FB",
-  card: "#FFFFFF",
-  input: "#FFFFFF",
-  text: "#1F2937",
-  subtext: "#6B7280",
-  border: "#E5E7EB",
-  primary: "#6366F1",
-  primarySoft: "#EEF0FF",
-  danger: "#EF4444",
-  dangerSoft: "#FEE2E2",
-  success: "#10B981",
+  background: '#F5F6FB',
+  card: '#FFFFFF',
+  input: '#FFFFFF',
+  text: '#14183A',
+  subtext: '#5F6488',
+  border: '#E1E4F2',
+  primary: '#3D5AFE',
+  primarySoft: '#E6EAFF',
+  danger: '#E5484D',
+  dangerSoft: '#FDE7E8',
+  success: '#12A87E',
+  successSoft: '#DDF6EE',
+  accent: '#FFC933',
+  accentSoft: '#FFF4D1',
 };
 
 export const darkColors = {
-  background: "#0F1220",
-  card: "#1A1E33",
-  input: "#222740",
-  text: "#F3F4F6",
-  subtext: "#9CA3AF",
-  border: "#2A2F4A",
-  primary: "#818CF8",
-  primarySoft: "#25295A",
-  danger: "#F87171",
-  dangerSoft: "#3B1D24",
-  success: "#34D399",
+  background: '#0E1230',
+  card: '#181D45',
+  input: '#1F2552',
+  text: '#F4F5FF',
+  subtext: '#A3A9D6',
+  border: '#2B3270',
+  primary: '#5A74FF',
+  primarySoft: '#262E6B',
+  danger: '#FF7A7F',
+  dangerSoft: '#432032',
+  success: '#3DD9A8',
+  successSoft: '#12372F',
+  accent: '#FFD24D',
+  accentSoft: '#3B3414',
 };
 
 // Soft shadow used on cards
 export const shadow = {
-  shadowColor: "#000000",
+  shadowColor: '#000000',
   shadowOpacity: 0.08,
   shadowRadius: 8,
   shadowOffset: { width: 0, height: 2 },
@@ -61,14 +61,14 @@ const ThemeContext = createContext<ThemeContextType>({
 // Wraps the whole app and shares the current theme with every screen
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const system = useColorScheme(); // the phone's own setting
-  const [isDark, setIsDark] = useState(system === "dark");
+  const [isDark, setIsDark] = useState(system === 'dark');
   const [loaded, setLoaded] = useState(false); // true once the saved choice has been checked
 
   // Load the saved choice once. If nothing was saved, keep the phone's setting.
   useEffect(() => {
-    getSetting("theme")
+    getSetting('theme')
       .then((saved) => {
-        if (saved) setIsDark(saved === "dark");
+        if (saved) setIsDark(saved === 'dark');
       })
       .catch(() => {}) // if reading fails, just use the phone's setting
       .finally(() => setLoaded(true));
@@ -78,15 +78,13 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const toggle = () => {
     const next = !isDark;
     setIsDark(next);
-    setSetting("theme", next ? "dark" : "light").catch(() => {});
+    setSetting('theme', next ? 'dark' : 'light').catch(() => {});
   };
 
   if (!loaded) return null; // avoid a flash of the wrong theme
 
   return (
-    <ThemeContext.Provider
-      value={{ isDark, colors: isDark ? darkColors : lightColors, toggle }}
-    >
+    <ThemeContext.Provider value={{ isDark, colors: isDark ? darkColors : lightColors, toggle }}>
       {children}
     </ThemeContext.Provider>
   );
