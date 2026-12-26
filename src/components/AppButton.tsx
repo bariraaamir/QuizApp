@@ -1,10 +1,10 @@
 import { Ionicons } from "@expo/vector-icons";
 import {
-    ActivityIndicator,
-    Pressable,
-    StyleSheet,
-    Text,
-    ViewStyle,
+  ActivityIndicator,
+  Pressable,
+  StyleSheet,
+  Text,
+  ViewStyle,
 } from "react-native";
 import { useTheme } from "../theme";
 
@@ -12,7 +12,7 @@ type Props = {
   title: string;
   onPress: () => void;
   icon?: keyof typeof Ionicons.glyphMap; // optional icon on the left
-  variant?: "primary" | "secondary" | "danger";
+  variant?: "primary" | "secondary" | "danger" | "accent";
   disabled?: boolean;
   loading?: boolean;
   style?: ViewStyle;
@@ -31,13 +31,17 @@ export default function AppButton({
   const { colors } = useTheme();
 
   // Pick colors by variant
-  const background =
-    variant === "primary"
-      ? colors.primary
-      : variant === "danger"
-        ? colors.danger
-        : colors.primarySoft;
-  const foreground = variant === "secondary" ? colors.primary : "#FFFFFF";
+  let background = colors.primary;
+  let foreground = "#FFFFFF";
+  if (variant === "secondary") {
+    background = colors.primarySoft;
+    foreground = colors.primary;
+  } else if (variant === "danger") {
+    background = colors.danger;
+  } else if (variant === "accent") {
+    background = colors.accent;
+    foreground = "#14183A"; // dark text stays readable on yellow in both themes
+  }
 
   return (
     <Pressable
@@ -47,7 +51,8 @@ export default function AppButton({
         styles.base,
         {
           backgroundColor: background,
-          opacity: disabled ? 0.5 : pressed ? 0.85 : 1,
+          opacity: disabled ? 0.5 : 1,
+          transform: [{ scale: pressed ? 0.97 : 1 }], // small press effect
         },
         style,
       ]}
@@ -70,9 +75,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
-    paddingVertical: 14,
-    paddingHorizontal: 16,
-    borderRadius: 14,
+    paddingVertical: 15,
+    paddingHorizontal: 18,
+    borderRadius: 16,
   },
-  text: { fontSize: 15, fontWeight: "700" },
+  text: { fontSize: 16, fontWeight: "800", letterSpacing: 0.2 },
 });
